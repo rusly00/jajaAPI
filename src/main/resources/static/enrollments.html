@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Enrollments - Course Enrollment System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .enrollment-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .enrollment-table th,
+        .enrollment-table td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .enrollment-table th {
+            background: #4c63d2;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .enrollment-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .student-name {
+            font-weight: 600;
+            color: #17a2b8;
+        }
+        
+        .course-info {
+            font-weight: 600;
+            color: #4c63d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-users"></i> All Enrollments</h1>
+                <p>Browse all student enrollments in the system</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Back Button -->
+            <div class="back-button">
+                <a href="/" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Home
+                </a>
+                <a href="/#enrollment-form" class="btn btn-success">
+                    <i class="fas fa-user-plus"></i> New Enrollment
+                </a>
+            </div>
+
+            <!-- Enrollments Section -->
+            <section class="form-section">
+                <h2><i class="fas fa-list"></i> Enrollment List</h2>
+                
+                <!-- Loading State -->
+                <div id="loading" class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Loading enrollments...</p>
+                </div>
+                
+                <!-- Error State -->
+                <div id="error" class="error-message" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Failed to load enrollments. Please try again later.</p>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="empty" class="empty-state" style="display: none;">
+                    <i class="fas fa-users"></i>
+                    <h3>No Enrollments Found</h3>
+                    <p>There are no student enrollments in the system yet.</p>
+                    <a href="/#enrollment-form" class="btn btn-success">
+                        <i class="fas fa-user-plus"></i> Create First Enrollment
+                    </a>
+                </div>
+                
+                <!-- Enrollments Table -->
+                <div id="enrollments-container" style="display: none;">
+                    <table class="enrollment-table">
+                        <thead>
+                            <tr>
+                                <th>Enrollment ID</th>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th>Course Code</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="enrollments-tbody">
+                            <!-- Enrollments will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Course Enrollment System. Built with Spring Boot & Pure HTML/CSS.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchEnrollments();
+        });
+
+        function fetchEnrollments() {
+            fetch('/api/enrollments')
+                .then(response => response.json())
+                .then(enrollments => {
+                    document.getElementById('loading').style.display = 'none';
+                    
+                    if (enrollments.length === 0) {
+                        document.getElementById('empty').style.display = 'block';
+                    } else {
+                        document.getElementById('enrollments-container').style.display = 'block';
+                        displayEnrollments(enrollments);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching enrollments:', error);
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('error').style.display = 'block';
+                });
+        }
+
+        function displayEnrollments(enrollments) {
+            const tbody = document.getElementById('enrollments-tbody');
+            tbody.innerHTML = '';
+            
+            enrollments.forEach(enrollment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${enrollment.id}</td>
+                    <td>
+                        <span class="student-name">${enrollment.student?.username || 'Unknown'}</span>
+                        <br><small>${enrollment.student?.email || ''}</small>
+                    </td>
+                    <td class="course-info">${enrollment.course?.title || 'Unknown Course'}</td>
+                    <td><span class="course-code">${enrollment.course?.code || 'N/A'}</span></td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" onclick="dropEnrollment(${enrollment.id})">
+                            <i class="fas fa-user-times"></i> Drop
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function dropEnrollment(enrollmentId) {
+            if (confirm('Are you sure you want to drop this enrollment?')) {
+                fetch(`/api/enrollments/${enrollmentId}`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert('Enrollment dropped successfully!');
+                        fetchEnrollments(); // Refresh the list
+                    } else {
+                        alert('Failed to drop enrollment.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error dropping enrollment:', error);
+                    alert('Failed to drop enrollment.');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

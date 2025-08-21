@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Enrollment System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-graduation-cap"></i> Course Enrollment System</h1>
+                <p>Manage courses and enrollments efficiently</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Success/Error Messages -->
+            <div id="messages" class="messages-container">
+                <!-- Messages will be displayed here after form submissions -->
+            </div>
+
+            <!-- Welcome Section -->
+            <section class="welcome-section">
+                <div class="welcome-card">
+                    <h2><i class="fas fa-home"></i> Welcome to Course Management</h2>
+                    <p>Use the links below to manage your courses and enrollments.</p>
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="quick-actions">
+                <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+                <div class="action-cards">
+                    <div class="action-card">
+                        <div class="card-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <h3>View Courses</h3>
+                        <p>Browse all available courses</p>
+                        <a href="/courses.html" class="btn btn-primary">
+                            <i class="fas fa-eye"></i> View All Courses
+                        </a>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-icon">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <h3>Add New Course</h3>
+                        <p>Create a new course</p>
+                        <a href="#add-course-form" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Add Course
+                        </a>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <h3>Student Enrollment</h3>
+                        <p>Enroll students in courses</p>
+                        <a href="#enrollment-form" class="btn btn-info">
+                            <i class="fas fa-users"></i> Manage Enrollments
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Course Form -->
+            <section id="add-course-form" class="form-section">
+                <h2><i class="fas fa-book-medical"></i> Add New Course</h2>
+                <form action="/api/courses" method="POST" class="course-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="title"><i class="fas fa-heading"></i> Course Title</label>
+                            <input type="text" id="title" name="title" required placeholder="Enter course title">
+                        </div>
+                        <div class="form-group">
+                            <label for="code"><i class="fas fa-code"></i> Course Code</label>
+                            <input type="text" id="code" name="code" required placeholder="e.g., CS101">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="description"><i class="fas fa-align-left"></i> Description</label>
+                        <textarea id="description" name="description" rows="4" placeholder="Enter course description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="capacity"><i class="fas fa-users"></i> Capacity</label>
+                        <input type="number" id="capacity" name="capacity" min="1" required placeholder="Maximum number of students">
+                    </div>
+                    <button type="submit" class="btn btn-success btn-large">
+                        <i class="fas fa-save"></i> Create Course
+                    </button>
+                </form>
+            </section>
+
+            <!-- Enrollment Form -->
+            <section id="enrollment-form" class="form-section">
+                <h2><i class="fas fa-user-graduate"></i> Student Enrollment</h2>
+                <form action="/api/enrollments" method="POST" class="enrollment-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="studentId"><i class="fas fa-id-card"></i> Student ID</label>
+                            <input type="number" id="studentId" name="studentId" required placeholder="Enter student ID">
+                        </div>
+                        <div class="form-group">
+                            <label for="courseId"><i class="fas fa-book"></i> Course ID</label>
+                            <input type="number" id="courseId" name="courseId" required placeholder="Enter course ID">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <i class="fas fa-user-plus"></i> Enroll Student
+                    </button>
+                </form>
+            </section>
+
+            <!-- API Endpoints Information -->
+            <section class="api-info">
+                <h2><i class="fas fa-code"></i> API Endpoints</h2>
+                <div class="endpoint-cards">
+                    <div class="endpoint-card">
+                        <div class="method get">GET</div>
+                        <div class="endpoint-details">
+                            <h4>/api/courses</h4>
+                            <p>Get all courses</p>
+                            <a href="/api/courses" target="_blank" class="btn btn-sm">Test</a>
+                        </div>
+                    </div>
+                    <div class="endpoint-card">
+                        <div class="method post">POST</div>
+                        <div class="endpoint-details">
+                            <h4>/api/courses</h4>
+                            <p>Create a new course</p>
+                        </div>
+                    </div>
+                    <div class="endpoint-card">
+                        <div class="method delete">DELETE</div>
+                        <div class="endpoint-details">
+                            <h4>/api/courses/{id}</h4>
+                            <p>Delete a course</p>
+                        </div>
+                    </div>
+                    <div class="endpoint-card">
+                        <div class="method post">POST</div>
+                        <div class="endpoint-details">
+                            <h4>/api/enrollments</h4>
+                            <p>Enroll a student</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Course Enrollment System. Built with Spring Boot & Pure HTML/CSS.</p>
+        </footer>
+    </div>
+</body>
+</html>
